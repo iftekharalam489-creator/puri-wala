@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Puri Wala</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f3f7f3;
+ color:#173b29;
+}
+header{
+ background:#08743e;
+ color:white;
+ text-align:center;
+ padding:25px 15px;
+}
+.logo{
+ width:145px;
+ height:145px;
+ border-radius:50%;
+ border:4px solid white;
+ object-fit:contain;
+ background:white;
+}
+header h1{font-size:30px;margin:12px 0 5px}
+header p{margin:5px}
+.container{
+ max-width:750px;
+ margin:25px auto;
+ padding:15px;
+}
+.card{
+ background:white;
+ border-radius:16px;
+ padding:20px;
+ margin-bottom:20px;
+ box-shadow:0 4px 15px #0001;
+}
+h2{color:#08743e}
+.food{
+ display:flex;
+ align-items:center;
+ gap:15px;
+}
+.food-icon{
+ font-size:55px;
+ background:#fff3d5;
+ padding:15px;
+ border-radius:12px;
+}
+.price{
+ color:#08743e;
+ font-size:23px;
+ font-weight:bold;
+}
+button{
+ border:0;
+ padding:12px 17px;
+ border-radius:9px;
+ cursor:pointer;
+ font-weight:bold;
+}
+.qty button{
+ background:#e3f2e7;
+ color:#08743e;
+ font-size:18px;
+}
+.qty{
+ display:flex;
+ align-items:center;
+ gap:15px;
+ margin-top:12px;
+}
+input{
+ width:100%;
+ padding:13px;
+ border:1px solid #ccc;
+ border-radius:8px;
+ margin:7px 0;
+ font-size:15px;
+}
+.row{
+ display:flex;
+ justify-content:space-between;
+ margin:13px 0;
+}
+.total{
+ font-size:22px;
+ font-weight:bold;
+ border-top:1px solid #ddd;
+ padding-top:15px;
+}
+.payment{
+ display:flex;
+ gap:10px;
+}
+.payment button{
+ flex:1;
+ background:#e9f2eb;
+}
+.payment button.active{
+ background:#08743e;
+ color:white;
+}
+#qrBox{
+ display:none;
+ text-align:center;
+ padding:15px;
+ border:1px dashed #08743e;
+ border-radius:12px;
+ margin-top:15px;
+}
+#qrImage{
+ width:200px;
+ height:200px;
+ object-fit:contain;
+}
+.order{
+ width:100%;
+ background:#08743e;
+ color:white;
+ font-size:17px;
+ margin-top:15px;
+}
+.note{
+ background:#fff4d7;
+ padding:12px;
+ border-radius:9px;
+ font-size:13px;
+ line-height:1.5;
+}
+footer{
+ text-align:center;
+ padding:20px;
+ color:#666;
+}
+@media(max-width:500px){
+ .food{align-items:flex-start}
+ .food-icon{font-size:40px;padding:10px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <!-- Apna logo.png isi folder mein rakhein -->
+ <img src="logo.png" class="logo" alt="The Puri Wala Logo">
+ <h1>THE PURI WALA</h1>
+ <p>Fresh Taste • Happy Plate</p>
+ <p>Welcome to our shop!</p>
+</header>
+
+<div class="container">
+
+ <div class="card">
+  <h2>🍽️ Our Menu</h2>
+
+  <div class="food">
+   <div class="food-icon">🥣</div>
+   <div>
+    <h3>Batata Puri</h3>
+    <p>1 Plate = 6 Pieces</p>
+    <div class="price">₹20 / Plate</div>
+
+    <div class="qty">
+     <button onclick="changeQty(-1)">−</button>
+     <strong id="qty">1</strong>
+     <button onclick="changeQty(1)">+</button>
+    </div>
+   </div>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>🛒 Your Order</h2>
+
+  <div class="row">
+   <span>Batata Puri</span>
+   <span id="plates">1 Plate</span>
+  </div>
+
+  <div class="row">
+   <span>Total Pieces</span>
+   <span id="pieces">6</span>
+  </div>
+
+  <div class="row total">
+   <span>Total Amount</span>
+   <span id="total">₹20</span>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>👤 Customer Details</h2>
+  <input id="name" placeholder="Enter Your Name">
+  <input id="phone" type="tel" placeholder="Enter Mobile Number">
+
+  <h2>💳 Select Payment</h2>
+
+  <div class="payment">
+   <button id="cashBtn" class="active"
+    onclick="selectPayment('Cash')">💵 Cash</button>
+
+   <button id="onlineBtn"
+    onclick="selectPayment('Online')">📱 Online</button>
+  </div>
+
+  <div id="qrBox">
+   <h3>Scan & Pay</h3>
+   <img id="qrImage" alt="UPI Payment QR">
+   <p>UPI ID: spectre007alman@fam</p>
+   <p>Scan QR with any supported UPI app.</p>
+   <a id="upiLink" href="#">Open UPI App</a>
+  </div>
+
+  <button class="order" onclick="placeOrder()">
+   PLACE ORDER
+  </button>
+
+  <p class="note">
+   Online payment karne ke baad payment apne UPI app
+   mein verify karein. Order confirmation ke liye WhatsApp
+   message send karna hoga.
+  </p>
+ </div>
+
+</div>
+
+<footer>
+ © 2026 THE PURI WALA
+ <p>Thank You! Visit Again ❤️</p>
+</footer>
+
+<script>
+
+// SHOP DETAILS
+const UPI_ID = "spectre007alman@fam";
+const SHOP_NAME = "The Puri Wala";
+const WHATSAPP_NUMBER = "916203311979";
+const PRICE = 20;
+
+let quantity = 1;
+let paymentMethod = "Cash";
+
+// UPDATE BILL
+function updateBill(){
+
+ let amount = quantity * PRICE;
+
+ document.getElementById("qty").innerText = quantity;
+ document.getElementById("plates").innerText =
+ quantity + " Plate(s)";
+
+ document.getElementById("pieces").innerText =
+ quantity * 6;
+
+ document.getElementById("total").innerText =
+ "₹" + amount;
+
+ if(paymentMethod === "Online"){
+  generateQR();
+ }
+}
+
+// QUANTITY
+function changeQty(value){
+ quantity = Math.max(1, quantity + value);
+ updateBill();
+}
+
+// PAYMENT SELECTION
+function selectPayment(method){
+
+ paymentMethod = method;
+
+ document.getElementById("cashBtn")
+ .classList.toggle("active", method === "Cash");
+
+ document.getElementById("onlineBtn")
+ .classList.toggle("active", method === "Online");
+
+ document.getElementById("qrBox").style.display =
+ method === "Online" ? "block" : "none";
+
+ if(method === "Online"){
+  generateQR();
+ }
+}
+
+// GENERATE UPI QR
+function generateQR(){
+
+ let amount = (quantity * PRICE).toFixed(2);
+
+ let upi =
+ "upi://pay?pa=" + encodeURIComponent(UPI_ID) +
+ "&pn=" + encodeURIComponent(SHOP_NAME) +
+ "&am=" + amount +
+ "&cu=INR";
+
+ document.getElementById("qrImage").src =
+ "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=" +
+ encodeURIComponent(upi);
+
+ document.getElementById("upiLink").href = upi;
+}
+
+// PLACE ORDER
+function placeOrder(){
+
+ let name = document.getElementById("name").value.trim();
+ let phone = document.getElementById("phone").value.trim();
+
+ if(!name || !phone){
+  alert("Please enter your name and mobile number.");
+  return;
+ }
+
+ if(!/^[0-9]{10}$/.test(phone)){
+  alert("Please enter a valid 10-digit mobile number.");
+  return;
+ }
+
+ let amount = quantity * PRICE;
+
+ let message =
+ "🟢 NEW ORDER - THE PURI WALA\n\n" +
+ "Customer: " + name + "\n" +
+ "Mobile: " + phone + "\n" +
+ "Item: Batata Puri\n" +
+ "Quantity: " + quantity + " Plates\n" +
+ "Pieces: " + (quantity * 6) + "\n" +
+ "Total: ₹" + amount + "\n" +
+ "Payment: " + paymentMethod + "\n\n" +
+ "Please confirm this order.";
+
+ let whatsappURL =
+ "https://wa.me/" + WHATSAPP_NUMBER +
+ "?text=" + encodeURIComponent(message);
+
+ window.open(whatsappURL, "_blank");
+}
+
+updateBill();
+
+</script>
+
+</body>
+</html>
